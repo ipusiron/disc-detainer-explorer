@@ -1,0 +1,13 @@
+{
+  "name": "disc-detainer-explorer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Explore how keys and rotating discs operate a disc-detainer lock",
+  "scripts": {
+    "test": "node --test tests/*.test.cjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT"
+}
