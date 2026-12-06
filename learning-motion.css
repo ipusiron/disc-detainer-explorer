@@ -1,0 +1,36 @@
+.learning-motion { display:grid; gap:1rem; min-width:0; }
+.motion-hint { padding:.75rem; background:var(--soft); border-radius:.65rem; }
+.motion-scene-grid { display:grid; gap:1rem; min-width:0; }
+.motion-scene-grid figure { display:grid; gap:.7rem; align-content:start; margin:0; min-width:0; }
+.motion-scene-grid svg { display:block; width:100%; border:1px solid var(--border); border-radius:.7rem; background:var(--diagram); }
+.motion-front { max-width:360px; margin-inline:auto; }
+.motion-front-heading { width:100%; max-width:360px; margin-inline:auto; }
+.motion-drag { touch-action:none; cursor:grab; }
+.motion-side-scroll { min-width:0; overflow-x:auto; border-radius:.7rem; }
+.motion-side-scroll:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+.motion-side-scroll .motion-insertion { min-width:480px; touch-action:pan-x pan-y; cursor:default; }
+.motion-insertion [data-moving-key], .motion-insertion [data-moving-key] image { touch-action:none; cursor:grab; }
+.motion-scroll-hint { margin:0; }
+.motion-omission { margin:0; border-left:3px solid var(--border); padding-left:.65rem; }
+.motion-gate-reference { margin-top:0; }
+.motion-drag.is-dragging { cursor:grabbing; }
+.motion-drag:focus-visible { outline-offset:-4px; }
+.motion-controls { display:grid; gap:1rem; min-width:0; }
+.motion-controls label { display:grid; grid-template-columns:1fr auto; gap:.5rem; align-items:center; min-width:0; }
+.motion-controls output { font-size:.875rem; overflow-wrap:anywhere; }
+.motion-controls input[type="range"] { grid-column:1/-1; min-width:0; width:100%; min-height:44px; padding:0; accent-color:var(--accent); }
+.motion-actions { display:flex; flex-wrap:wrap; gap:.8rem; }
+.motion-actions button { flex:1 1 7rem; }
+.motion-status { min-height:3.2em; padding:.75rem; background:var(--soft); border:1px solid var(--border); border-radius:.6rem; }
+.motion-disc-status { display:grid; grid-template-columns:repeat(auto-fit,minmax(112px,1fr)); gap:.4rem; }
+.motion-disc-status svg { width:100%; max-width:124px; margin:auto; display:block; background:var(--diagram); border-radius:.4rem; }
+.motion-disc-status>div { display:grid; gap:.25rem; text-align:center; border:1px solid var(--border); border-radius:.5rem; padding:.4rem .1rem; font-size:.875rem; }
+.motion-disc-status .gate-ready { background:var(--soft); border-width:2px; }
+.pattern-motion { display:grid; gap:.8rem; margin-top:1rem; }
+.combination-matrix [data-pattern-grid] { touch-action:none; cursor:grab; }
+.combination-matrix .pattern-active { outline:3px solid var(--accent); outline-offset:-4px; background:var(--soft); }
+@media(min-width:760px) {
+  .learning-motion[data-motion-mode="key"] .motion-scene-grid { grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); }
+  .learning-motion[data-motion-mode="key"] .motion-controls { grid-template-columns:1fr 1fr; }
+  .learning-motion[data-motion-mode="key"] .motion-actions { grid-column:1/-1; }
+}
