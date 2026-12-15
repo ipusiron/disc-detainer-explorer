@@ -21,7 +21,6 @@
   const viewState = new Map();
   const observed = new Set();
   const tabPages = {intro:'intro',key:'initial',tool:'tool',disc:'disc',learn:'learn'};
-  let opener = null;
   const $ = id => document.getElementById(id);
   const t = (ja,en) => lang === 'en' ? en : ja;
   const link = (id,ja,en,primary=false) => `<a class="button${primary?' primary':''}" href="#${id}">${t(ja,en)}</a>`;
@@ -74,11 +73,11 @@
     if($('key-choice'))$('key-choice').addEventListener('change',e=>{
       rememberView();selectedKey=e.target.value;
       if(page!=='initial')navigate('initial',{focusId:'key-choice'});
-      else {history.replaceState({key:selectedKey,stage:lastKeyStage},'',location.href);shell();restoreView({focusId:'key-choice'});}
+      else {writeHistory(location.href,true);shell();restoreView({focusId:'key-choice'});}
     });
     $('help-open').addEventListener('click',()=>{motionControllers.forEach(c=>c.pause?.());introKeyViewer?.pause?.();openHelp();});
     $('help-close').addEventListener('click',()=>$('help').close());
-    $('help').addEventListener('close',()=>{(opener?.isConnected?opener:$('help-open')).focus();});
+    $('help').addEventListener('close',()=>$('help-open').focus());
     document.querySelectorAll('[data-tab]').forEach(el=>el.addEventListener('click',()=>navigate(tabPages[el.dataset.tab],{focusId:el.id})));
     document.querySelectorAll('a[href^="#"]').forEach(el=>el.addEventListener('click',event=>{
       if(event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)return;
@@ -291,7 +290,23 @@
       <p class="small">${t('×またはEscで閉じます。閉じた後はヘルプボタンへ戻ります。','Close with × or Esc. Focus returns to the help button.')}</p></div>`;
   }
 
-  function openHelp() { opener=document.activeElement; $('help').showModal(); $('help-title').focus(); }
+  function openHelp() {
+    const dialog=$('help');
+    dialog.showModal();
+    dialog.scrollTop=0;
+    $('help-title').focus({preventScroll:true});
+  }
+
+  function writeHistory(url,replace=false,state={key:selectedKey,stage:lastKeyStage}) {
+    try {
+      if(replace)history.replaceState(state,'',url);
+      else history.pushState(state,'',url);
+    } catch(error) {
+      // A restricted or rate-limited History API must not stop the view update.
+      if(error.name!=='SecurityError')throw error;
+    }
+  }
+
   function rememberView() {
     if(!$('panel'))return;
     viewState.set(page,{
@@ -324,7 +339,7 @@
     page=id;
     tabPages[tabOf(page)]=['help','en-dark'].includes(page)?lastKeyStage:page;
     if(keyStages.includes(page))lastKeyStage=page;
-    history.pushState({key:selectedKey,stage:lastKeyStage},'',`#${page}`);
+    writeHistory(`#${page}`);
     if(page==='en-dark'){lang='en';theme='dark';}
     shell();
     if(options.gallery){restoreView({focusId:'view-select',gallery:true,y:oldY});}
@@ -337,18 +352,18 @@
     if(!initial)rememberView();
     const requested=location.hash.slice(1);
     const id=requested==='compare'?'disc':requested;
-    if(requested==='compare')history.replaceState(history.state,'',`#${id}`);
+    if(requested==='compare')writeHistory(`#${id}`,true,history.state);
     page=views.some(v=>v[0]===id)?id:'intro';
     if(keyStages.includes(history.state?.stage))lastKeyStage=history.state.stage;
     if(keyStages.includes(page))lastKeyStage=page;
     if(keyCuts[history.state?.key]!==undefined)selectedKey=history.state.key;
-    if(initial)history.replaceState({key:selectedKey,stage:lastKeyStage},'',location.href);
+    if(initial)writeHistory(location.href,true);
     tabPages[tabOf(page)]=['help','en-dark'].includes(page)?lastKeyStage:page;
     if(page==='en-dark'){lang='en';theme='dark';}
     shell();
     if(!initial)restoreView();
 
-    if(page==='help'){opener=$('help-open');$('help').showModal();$('help-title').focus();}
+    if(page==='help')openHelp();
   }
   history.scrollRestoration='manual';
   window.addEventListener('popstate',()=>load());
