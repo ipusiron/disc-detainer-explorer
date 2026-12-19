@@ -139,7 +139,8 @@
       listen(surface,'pointermove',e=>{
         if(!drag || drag.id!==e.pointerId)return;e.preventDefault();
         if(isInsert){const scale=surface.getBoundingClientRect().width/SIDE.width;insert(drag.x+(e.clientX-drag.start)/(SIDE.travel*scale));notice=s.theta>0?t('鍵の角度を0°へ戻してから抜きます。','Return the key to 0° before withdrawing it.'):'';}
-        else {const angle=Math.atan2(e.clientY-drag.cy,e.clientX-drag.cx);let d=(angle-drag.angle)*180/Math.PI;if(d>180)d-=360;if(d<-180)d+=360;drag.value=M.clamp(drag.value+d,0,full?155:90);drag.angle=angle;rotate(drag.value);}
+        // Resynchronise with the model: a blocked turn must not leave a dead zone.
+        else {const angle=Math.atan2(e.clientY-drag.cy,e.clientX-drag.cx);let d=(angle-drag.angle)*180/Math.PI;if(d>180)d-=360;if(d<-180)d+=360;drag.value=M.clamp(drag.value+d,0,full?155:90);drag.angle=angle;rotate(drag.value);drag.value=M.value(s);}
         draw();
       });
       const end=e=>{if(drag?.id===e.pointerId){cancelDrag();draw();}};
