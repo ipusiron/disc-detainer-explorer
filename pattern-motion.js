@@ -21,7 +21,7 @@
     on(table,'pointerdown',e=>{if(drag!==null||e.button>0)return;pause();e.preventDefault();table.focus({preventScroll:true});drag=e.pointerId;table.setPointerCapture(drag);pick(e);});
     on(table,'pointermove',e=>{if(drag===e.pointerId){e.preventDefault();pick(e);}});
     for(const event of ['pointerup','pointercancel','lostpointercapture'])on(table,event,e=>{if(drag===e.pointerId)stop();});
-    on(table,'keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1,ArrowDown:3,ArrowUp:-3};if(!(e.key in d)&&e.key!=='Home'&&e.key!=='End')return;e.preventDefault();stop();index=e.key==='Home'?0:e.key==='End'?8:Math.max(0,Math.min(8,index+d[e.key]));draw();});
+    on(table,'keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1,ArrowDown:3,ArrowUp:-3};if(!(e.key in d)&&e.key!=='Home'&&e.key!=='End')return;e.preventDefault();stop();const next=index+(d[e.key]||0);index=e.key==='Home'?0:e.key==='End'?8:next>=0&&next<=8?next:index;draw();});
     on(document,'visibilitychange',()=>{if(document.hidden)stop();});on(global,'blur',stop);on(reduced,'change',()=>{if(reduced.matches)stop();});draw();
     return {pause:stop,dispose(){stop();disposed=true;listeners.forEach(fn=>fn());},getState(){return {index};}};
   }
